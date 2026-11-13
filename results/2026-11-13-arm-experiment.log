@@ -1,0 +1,41 @@
+# pin-arm experiment on QNX 8.0: QEMU/KVM VM, 2 vCPUs, inside WSL2 on Windows. 2026-11-13 22:11 UTC
+# tools/qnx/vm-image.sh --autotest with AUTOTEST_ENV='STEPS=arm ARM_SECS=60 ARM_ARGS=-k'; tools/qnx/vm-test.sh
+#
+# How to read it: 'reflex' = times the robot would have braked (no new command for 5 ms
+# of robot time). 'vm pauses' = times the whole VM was frozen by the host (not QNX).
+# The first three phases and 'rt + load' ran while the host left the VM alone (31-46
+# pauses/min): 0 reflex events. During 'naive + load' and 'rt (again)' the host was busy
+# (600+ pauses/min): the rt phase then saw 17 reflex events. 'naive + load' fails with
+# or without host noise (85.9% of robot steps got no new command).
+--- arm experiment
+pin-arm: panda, 9 joints; plant 1 kHz (2 physics steps) at priority 60, controller 1 kHz
+pin-arm: kernel timer tick 1000 us
+pin-arm: keeping both CPUs awake with priority-1 threads (VM only)
+EXPERIMENT warming up for 30 s
+EXPERIMENT 60 s per phase; command interval should be 1.000 ms; reflex limit 5.0 ms
+(* age of the newest command in robot time, which pauses when the VM pauses)
+phase           cycles    avg ms  worst ms   late%    reflex  max age*  err rms  err max   compute
+rt               59907     1.002     5.526   0.16%         0     2.00ms   0.28mm   0.43mm  3330.5us
+  intervals: <1.1ms 58749  1.1-1.5 1061  1.5-3 91  3-10 6  >=10 0
+  robot steps without a fresh command: 34 of 59941 (0.06%)
+  vm pauses: 37 (60.9 ms in total, longest 5.19 ms)
+pin-hog: 4 busy threads at round-robin priority 10 (until killed)
+rt + load        59931     1.001     5.642   0.12%         0     2.00ms   0.28mm   0.43mm   680.6us
+  intervals: <1.1ms 58959  1.1-1.5 898  1.5-3 70  3-10 4  >=10 0
+  robot steps without a fresh command: 34 of 59965 (0.06%)
+  vm pauses: 31 (40.2 ms in total, longest 2.91 ms)
+naive            59899     1.002     5.242   0.21%         0     3.00ms   0.54mm   0.79mm  2647.7us
+  intervals: <1.1ms 58325  1.1-1.5 1449  1.5-3 122  3-10 3  >=10 0
+  robot steps without a fresh command: 49 of 59944 (0.08%)
+  vm pauses: 46 (57.1 ms in total, longest 4.41 ms)
+pin-hog: 4 busy threads at round-robin priority 10 (until killed)
+naive + load      8300     7.230   546.936  98.89%      7612   117.00ms   5.79mm  49.54mm 495367.2us
+  intervals: <1.1ms 88  1.1-1.5 4  1.5-3 4  3-10 7856  >=10 348
+  robot steps without a fresh command: 49847 of 58062 (85.85%)
+  vm pauses: 681 (1945.1 ms in total, longest 22.40 ms)
+rt (again)       57789     1.038   176.101   1.42%        17    36.00ms   1.23mm  28.87mm 70022.0us
+  intervals: <1.1ms 54840  1.1-1.5 2129  1.5-3 635  3-10 146  >=10 39
+  robot steps without a fresh command: 521 of 58266 (0.89%)
+  vm pauses: 629 (1735.0 ms in total, longest 28.24 ms)
+arm exit 0
+=== qnx-pinocchio autotest done

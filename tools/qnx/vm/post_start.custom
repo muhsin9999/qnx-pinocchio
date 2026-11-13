@@ -1,5 +1,10 @@
-# qnx-pinocchio: run the on-target tests at boot when the image was built for it
-# (tools/qnx/vm-test.sh); a normal image skips this.
+# qnx-pinocchio: what runs at boot depends on how the image was built.
+#   --autotest: the on-target tests (tools/qnx/vm-test.sh reads the output)
+#   --demo:     the arm demo with its web viewer on port 8080
+# (Keep each command on one line: the image builder doesn't keep line continuations.)
 if [ -x /data/pin/autorun.sh -a -e /data/pin/AUTOTEST ]; then
     /data/pin/autorun.sh
+fi
+if [ -x /data/pin/bin/pin-arm -a -e /data/pin/DEMO ]; then
+    LD_LIBRARY_PATH=/data/pin/lib /data/pin/bin/pin-arm -k -w /data/pin/www -H /data/pin/bin/pin-hog -u /data/pin/models/example-robot-data/robots/panda_description/urdf/panda.urdf &
 fi

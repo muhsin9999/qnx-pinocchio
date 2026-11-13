@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Build (or rebuild) the QNX 8.0 test VM in ~/qnxvm-pin with build/target in /data/pin.
-#   tools/qnx/vm-image.sh [--autotest]
+#   tools/qnx/vm-image.sh [--autotest | --demo]
+#     --autotest  run autorun.sh at boot (tools/qnx/vm-test.sh prints its output)
+#     --demo      start the arm demo at boot (tools/qnx/vm-run.sh, then open http://localhost:8090/)
 # Run tools/qnx/stage-target.sh first. A separate VM: ~/qnxvm and ~/qnxvm-tpm are not touched.
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
@@ -8,7 +10,8 @@ VM=${QNX_PIN_VM:-$HOME/qnxvm-pin}
 T=$ROOT/build/target
 [ -n "${QNX_HOST:-}" ] || source "${QNX_SDP:-$HOME/qnx800}/qnxsdp-env.sh" >/dev/null
 [ -d "$T" ] || { echo "run tools/qnx/stage-target.sh first" >&2; exit 1; }
-rm -f "$T/AUTOTEST" "$T/autotest.env"
+rm -f "$T/AUTOTEST" "$T/autotest.env" "$T/DEMO"
+[ "${1:-}" = --demo ] && echo "demo" > "$T/DEMO"
 if [ "${1:-}" = --autotest ]; then
     echo "autotest" > "$T/AUTOTEST"
     [ -n "${AUTOTEST_ENV:-}" ] && printf '%s\n' $AUTOTEST_ENV > "$T/autotest.env"

@@ -4,6 +4,7 @@
 #   bin/     our programs and, when built, Pinocchio's unit tests
 #   models/  robot descriptions for the tests and demos (URDF/SRDF/XML, no meshes)
 #   autorun.sh
+#   www/     the 3D viewer (viewer/) and the Panda's meshes, served by pin-arm
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 T=$ROOT/build/target
@@ -32,6 +33,12 @@ rsync -a --exclude '*.stl' --exclude '*.STL' --exclude '*.dae' --exclude '*.obj'
       --exclude '*.jpg' --exclude '*.ply' --exclude '.git*' \
       "$ROOT/sources/pinocchio-3.9.0/models/" "$T/models/"
 cp "$ROOT/tools/qnx/autorun.sh" "$T/autorun.sh"
+# The 3D viewer, served by pin-arm: the page plus the Panda's URDF and visual meshes.
+PANDA=models/example-robot-data/robots/panda_description
+mkdir -p "$T/www/$PANDA/meshes"
+cp "$ROOT"/viewer/index.html "$ROOT"/viewer/app.js "$ROOT"/viewer/style.css "$T/www/"
+cp -r "$ROOT/sources/pinocchio-3.9.0/$PANDA/urdf" "$T/www/$PANDA/"
+cp -r "$ROOT/sources/pinocchio-3.9.0/$PANDA/meshes/visual" "$T/www/$PANDA/meshes/"
 # Reference values for the strtod probe (src/probes/strtod_roundtrip.cpp).
 "$ROOT/.venv/bin/python" "$ROOT/tools/strtod_ref.py" 100000 > "$T/strtod-ref.txt"
 echo "target tree: $(du -sh "$T" | cut -f1), $(ls "$T/lib" | wc -l) libs, $(ls "$T/bin" | wc -l) programs"

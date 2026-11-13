@@ -9,7 +9,7 @@ RUN=$ROOT/build/vm-run
 rm -rf "$RUN"; mkdir -p "$RUN"
 KVM=(--cpu max); [ -w /dev/kvm ] && KVM=(--enable-kvm --cpu host)
 cd "$VM"
-qemu-system-x86_64 -smp 2 "${KVM[@]}" -m 1G \
+qemu-system-x86_64 -smp 2 "${KVM[@]}" ${QEMU_EXTRA:-} -m 1G \
     -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 -kernel output/ifs.bin \
     -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0 \
     -display none -monitor none -serial file:"$RUN/console.log" -no-reboot &

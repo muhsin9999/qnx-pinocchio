@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinocchio on QNX</title>
+<meta name="description" content="A Franka Panda arm simulated and controlled at 1 kHz on QNX 8.0 with the Pinocchio robot-dynamics library.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Martian+Mono:wght@300..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/examples/jsm/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
+  "urdf-loader": "https://cdn.jsdelivr.net/npm/urdf-loader@0.12.3/src/URDFLoader.js"
+} }
+</script>
+</head>
+<body>
+<main class="cell">
+  <section class="stage" aria-label="3D view of the arm">
+    <canvas id="scene"></canvas>
+    <header class="stage-head">
+      <p class="kicker"><span class="dot" id="srcdot"></span><span id="source">Connecting…</span></p>
+      <h1>Pinocchio <em>on</em> QNX</h1>
+      <p class="lede">A Franka Panda arm, simulated with its real masses and steered 1,000 times a second.
+        Both the robot and its controller run on QNX 8.0, computed by the Pinocchio dynamics library.</p>
+    </header>
+    <div class="banner" id="banner" data-state="ok">
+      <strong id="banner-title">In control</strong>
+      <span id="banner-text">The gripper is tracing its figure-eight.</span>
+    </div>
+    <p class="legend"><span class="sw solid"></span>the arm <span class="sw ghost"></span>where the controller wants it <span class="sw path"></span>the gripper's path</p>
+    <p class="caption" id="caption" hidden></p>
+  </section>
+
+  <aside class="panel" aria-label="Controls and measurements">
+    <div class="group">
+      <h2>Controller</h2>
+      <div class="seg" role="radiogroup" aria-label="Controller scheduling">
+        <button id="mode-rt" role="radio" data-mode="rt">
+          <b>Real-time</b><small>QNX priority 50, above other software</small></button>
+        <button id="mode-naive" role="radio" data-mode="naive">
+          <b>Ordinary</b><small>priority 10, what a normal program gets</small></button>
+      </div>
+    </div>
+    <div class="group">
+      <h2>Other software</h2>
+      <button class="toggle" id="load" aria-pressed="false">
+        <span class="knob"></span><span><b id="load-label">Idle</b><small>4 busy threads at priority 10</small></span></button>
+    </div>
+
+    <div class="group readouts">
+      <h2>What the robot sees</h2>
+      <dl>
+        <div><dt>Gap between commands</dt><dd><span id="avg">–</span><i>ms avg</i></dd></div>
+        <div><dt>Longest wait for a command</dt><dd><span id="max">–</span><i>ms</i></dd></div>
+        <div><dt>Robot steps with no new command, last 10 s</dt><dd><span id="late">–</span><i>%</i></dd></div>
+        <div><dt>Gripper off its path</dt><dd><span id="err">–</span><i>mm</i></dd></div>
+      </dl>
+      <figure class="chart">
+        <canvas id="chart" height="150"></canvas>
+        <figcaption>Longest the robot waited for a fresh torque command, last 10 s. It should sit on the
+          1 ms line; after <b>5 ms</b> without one, the robot brakes.</figcaption>
+      </figure>
+    </div>
+
+    <div class="group stops">
+      <div><span id="stops">0</span><small>safety stops</small></div>
+      <button class="reset" id="reset" disabled>Reset the robot</button>
+    </div>
+
+    <footer>
+      <p>QNX SDP 8.0 · Pinocchio 3.9.0 (ported) · Panda model: Franka Emika, Apache-2.0 ·
+        <a href="https://github.com/muhsin9999/qnx-pinocchio">source</a></p>
+    </footer>
+  </aside>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

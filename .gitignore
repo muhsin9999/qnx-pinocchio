@@ -5,3 +5,4 @@ stage/
 notes/
 .vercel
 .env*
+__pycache__/
