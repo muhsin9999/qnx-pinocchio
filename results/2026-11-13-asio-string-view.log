@@ -1,0 +1,9 @@
+Boost.Asio <experimental/string_view> on QNX 8.0 (GCC 12.2 + LLVM libc++), 13 Nov 2026
+Test: a file that includes <boost/asio/streambuf.hpp> and makes a streambuf.
+Patch: patches/boost-asio/0001-gcc-libcxx-experimental-string-view.patch (applies to 1.89.0 and develop)
+
+QNX q++ -Vgcc_ntox86_64 -std=gnu++14: Boost 1.89 as released -> FAIL (experimental/string_view: No such file) | with patch -> ok
+QNX q++ -Vgcc_ntox86_64 -std=gnu++17: Boost 1.89 as released -> ok | with patch -> ok
+Linux g++ 13.3 (libstdc++) -std=gnu++14: BOOST_ASIO_HAS_STD_EXPERIMENTAL_STRING_VIEW defined -> YES as released, YES with patch (unchanged)
+
+Upstream report of the same failure: https://github.com/chriskohlhoff/asio/issues/1098 (open since 2022)

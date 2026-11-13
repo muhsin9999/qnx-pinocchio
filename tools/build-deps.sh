@@ -62,9 +62,10 @@ build_one() {
     eigen)
       cmake_build eigen "$src" -DEIGEN_BUILD_DOC=OFF -DEIGEN_BUILD_PKGCONFIG=ON -DEIGEN_TEST_CXX11=ON ;;
     boost)
-      # Only what Pinocchio uses (compiled: filesystem, serialization; the rest headers).
+      # Only what Pinocchio uses: compiled filesystem, serialization, graph, iostreams
+      # and test (Boost.Test, for its unit tests); the rest are header-only.
       cmake_build boost "$src" -DBUILD_SHARED_LIBS=ON \
-        -DBOOST_INCLUDE_LIBRARIES="filesystem;serialization;fusion;variant;optional;math;property_tree;foreach;mpl;algorithm;format;container;bind;logic;integer;multiprecision" \
+        -DBOOST_INCLUDE_LIBRARIES="filesystem;serialization;fusion;variant;optional;math;property_tree;foreach;mpl;algorithm;format;container;bind;logic;integer;multiprecision;asio;graph;iostreams;test" \
         -DBOOST_IOSTREAMS_ENABLE_ZLIB=OFF -DBOOST_IOSTREAMS_ENABLE_BZIP2=OFF \
         -DBOOST_IOSTREAMS_ENABLE_LZMA=OFF -DBOOST_IOSTREAMS_ENABLE_ZSTD=OFF ;;
     console_bridge|tinyxml2|urdfdom_headers)

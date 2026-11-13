@@ -20,7 +20,10 @@ set(CMAKE_RANLIB ${QNX_HOST}/usr/bin/ntox86_64-ranlib CACHE FILEPATH "ranlib")
 set(CMAKE_STRIP ${QNX_HOST}/usr/bin/ntox86_64-strip CACHE FILEPATH "strip")
 
 set(CMAKE_C_FLAGS_INIT "-Vgcc_ntox86_64")
-set(CMAKE_CXX_FLAGS_INIT "-Vgcc_ntox86_64")
+# QNX pairs GCC with LLVM's libc++. Boost.Asio assumes GCC means libstdc++ and, in
+# C++14 mode, includes <experimental/string_view>, which QNX's libc++ doesn't ship.
+# Pinocchio's serialization includes Asio and Pinocchio builds as C++14 by default.
+set(CMAKE_CXX_FLAGS_INIT "-Vgcc_ntox86_64 -DBOOST_ASIO_DISABLE_STD_EXPERIMENTAL_STRING_VIEW")
 # QNX keeps sockets out of libc (Boost and urdfdom pull it in indirectly).
 set(CMAKE_EXE_LINKER_FLAGS_INIT "-Vgcc_ntox86_64 -lsocket")
 set(CMAKE_SHARED_LINKER_FLAGS_INIT "-Vgcc_ntox86_64 -lsocket")
