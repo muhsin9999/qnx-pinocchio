@@ -140,3 +140,18 @@ FAIL pinocchio-test-cpp-serialization rc=201 6s
     |   794 assertions out of 1122 passed
     |   328 assertions out of 1122 failed
     | 
+
+Summary: 81 test programs, 78 pass, 3 fail. Causes:
+- mjcf (4 of 270 checks) and serialization (328 of 1122 checks): QNX 8.0 strtod is not correctly
+  rounded (see results/2026-11-13-strtod.log). Example: armature "2.4" parsed as 2.4000000000000004;
+  text archives written with 17 digits don't read back to the same doubles.
+- eigenvalues (1 of 3001 checks): the test draws 1000 random matrices with std::rand() and checks a
+  10-step power iteration. QNX's rand() gives a different sequence than glibc. The same check run on
+  Linux (src/probes/eig_seeds.cpp) fails for 5 of 200 seeds, always 1 matrix in 1000, so this is a
+  seed-dependent test, not a QNX or porting problem:
+    seed 2: 1 of 1000 matrices fail
+    seed 46: 1 of 1000 matrices fail
+    seed 49: 1 of 1000 matrices fail
+    seed 110: 1 of 1000 matrices fail
+    seed 142: 1 of 1000 matrices fail
+    LINUX: 5 of 200 seeds have at least one failing matrix
