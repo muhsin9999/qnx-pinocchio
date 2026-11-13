@@ -1,0 +1,24 @@
+strtod on QNX 8.0 vs correctly rounded values (Python float() on Linux), 13 Nov 2026
+Reference: tools/strtod_ref.py (seed 20261113), probe: src/probes/strtod_roundtrip.cpp
+Linux glibc 2.39 on the same file: 0 of 300000 wrong.
+
+--- probe: text to double
+2.4                strtod 2.4000000000000004 | istringstream 2.4000000000000004 | lexical_cast 2.4000000000000004 | (double)strtold 2.3999999999999999 DIFF
+1.3                strtod 1.3 | istringstream 1.3 | lexical_cast 1.3 | (double)strtold 1.3
+0.4                strtod 0.40000000000000002 | istringstream 0.40000000000000002 | lexical_cast 0.40000000000000002 | (double)strtold 0.40000000000000002
+0.1                strtod 0.10000000000000001 | istringstream 0.10000000000000001 | lexical_cast 0.10000000000000001 | (double)strtold 0.10000000000000001
+1e-3               strtod 0.001 | istringstream 0.001 | lexical_cast 0.001 | (double)strtold 0.001
+3.14159265358979   strtod 3.14159265358979 | istringstream 3.14159265358979 | lexical_cast 3.14159265358979 | (double)strtold 3.14159265358979
+123.456            strtod 123.456 | istringstream 123.456 | lexical_cast 123.456 | (double)strtold 123.456
+PARSE-DOUBLE OK (0 mismatches vs strtod)
+--- probe: strtod against correctly rounded values from Linux
+EX repr     1.1360500236822988e-227    strtod 1.1360500236822986e-227  correct 1.1360500236822988e-227  (1 ulp)
+EX g17      30.728744454771459         strtod 30.728744454771462  correct 30.728744454771459  (1 ulp)
+EX g17      -24.397986419333279        strtod -24.397986419333282  correct -24.397986419333279  (1 ulp)
+EX repr     3.8723691210288706e-104    strtod 3.8723691210288699e-104  correct 3.8723691210288706e-104  (1 ulp)
+EX repr     2.2803316254410248e+179    strtod 2.2803316254410251e+179  correct 2.2803316254410248e+179  (1 ulp)
+EX repr     1.4243514928708878e+267    strtod 1.424351492870888e+267  correct 1.4243514928708878e+267  (1 ulp)
+STRTOD g17       100000 strings: strtod wrong  19301 (19.301%), istringstream wrong  19301, worst 2 ulp
+STRTOD repr      100000 strings: strtod wrong  50887 (50.887%), istringstream wrong  50887, worst 4 ulp
+STRTOD short     100000 strings: strtod wrong  15455 (15.455%), istringstream wrong  15455, worst 1 ulp
+STRTOD-CHECK 300000 strings, 85643 not correctly rounded (28.548%)

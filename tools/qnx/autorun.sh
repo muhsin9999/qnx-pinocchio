@@ -7,18 +7,35 @@ cd $P
 echo "=== qnx-pinocchio autotest: $(uname -a)"
 [ -f $P/autotest.env ] && . $P/autotest.env
 
+if [ -x $P/bin/pin-probe-parse ]; then
+    echo "--- probe: text to double"
+    $P/bin/pin-probe-parse
+fi
+
+if [ -x $P/bin/pin-probe-strtod -a -f $P/strtod-ref.txt ]; then
+    echo "--- probe: strtod against correctly rounded values from Linux"
+    $P/bin/pin-probe-strtod $P/strtod-ref.txt
+fi
+
+# Pinocchio's serialization tests write to a folder fixed at build time (a host path).
+# A QNX path-manager link (ln -sP) puts that path in the namespace without touching the disk.
+if [ -s $P/serialization-folder.txt ]; then
+    mkdir -p /data/pin/serialization-data
+    ln -sP /data/pin/serialization-data "$(cat $P/serialization-folder.txt)"
+fi
+
 if [ -x $P/bin/pin-smoke ]; then
     echo "--- smoke: Panda arm"
     $P/bin/pin-smoke $P/models/example-robot-data/robots/panda_description/urdf/panda.urdf panda_hand
     echo "smoke exit $?"
 fi
 
-if [ -z "${SKIP_TESTS:-}" ] && ls $P/bin/test-cpp-* >/dev/null 2>&1; then
+if [ -z "${SKIP_TESTS:-}" ] && ls $P/bin/pinocchio-test-cpp-* >/dev/null 2>&1; then
     echo "--- Pinocchio unit tests"
     pass=0; fail=0; failed=""
-    for t in $P/bin/test-cpp-*; do
+    for t in $P/bin/pinocchio-test-cpp-*; do
         n=${t##*/}
-        case " ${ONLY_TESTS:-$n} " in *" $n "*) ;; *) continue ;; esac
+        case " $(echo "${ONLY_TESTS:-$n}" | tr , " ") " in *" $n "*) ;; *) continue ;; esac
         s=$(date +%s)
         $t --log_level=error --report_level=short > /tmp/$n.log 2>&1
         rc=$?

@@ -17,9 +17,14 @@ for so in "$STAGE"/lib/*.so; do
 done
 "$STRIP" --strip-unneeded "$T"/lib/*.so*
 # Programs.
-for p in "$ROOT"/build/apps/pin-*; do [ -x "$p" ] && cp "$p" "$T/bin/"; done
+for p in "$ROOT"/build/apps/pin-* ; do [ -x "$p" ] && cp "$p" "$T/bin/"; done
 if [ -d "$ROOT/build/pinocchio/unittest" ]; then
-    find "$ROOT/build/pinocchio/unittest" -maxdepth 1 -type f -name 'test-cpp-*' -perm -u+x -exec cp {} "$T/bin/" \;
+    find "$ROOT/build/pinocchio/unittest" -type f -name 'pinocchio-test-cpp-*' -perm -u+x -exec cp {} "$T/bin/" \;
+    # Test-only robot files (the tests read $PINOCCHIO_MODEL_DIR/../unittest/models).
+    mkdir -p "$T/unittest" && cp -r "$ROOT/sources/pinocchio-3.9.0/unittest/models" "$T/unittest/"
+    # The serialization tests write to a folder fixed at build time; autorun.sh links it.
+    grep -o 'TEST_SERIALIZATION_FOLDER=[^ ]*' "$ROOT/build/pinocchio/build.ninja" | head -1 \
+        | sed 's/.*=\\*"\(.*\)\\*"$/\1/; s/\\//g; s/"//g' > "$T/serialization-folder.txt"
 fi
 "$STRIP" "$T"/bin/* 2>/dev/null || true
 # Models, without the 3D meshes (the tests and the controller don't need them).
@@ -27,4 +32,6 @@ rsync -a --exclude '*.stl' --exclude '*.STL' --exclude '*.dae' --exclude '*.obj'
       --exclude '*.jpg' --exclude '*.ply' --exclude '.git*' \
       "$ROOT/sources/pinocchio-3.9.0/models/" "$T/models/"
 cp "$ROOT/tools/qnx/autorun.sh" "$T/autorun.sh"
+# Reference values for the strtod probe (src/probes/strtod_roundtrip.cpp).
+"$ROOT/.venv/bin/python" "$ROOT/tools/strtod_ref.py" 100000 > "$T/strtod-ref.txt"
 echo "target tree: $(du -sh "$T" | cut -f1), $(ls "$T/lib" | wc -l) libs, $(ls "$T/bin" | wc -l) programs"

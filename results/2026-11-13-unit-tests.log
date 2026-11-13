@@ -1,0 +1,142 @@
+Pinocchio 3.9.0 unit tests on QNX 8.0 (QEMU x86_64 VM, ~/qnxvm-pin), 13 Nov 2026
+Full run (79 programs; 2 in subfolders were not packaged yet, and test robot files were missing):
+PASS pinocchio-test-cpp-aba 0s
+PASS pinocchio-test-cpp-aba-derivatives 0s
+PASS pinocchio-test-cpp-algo-check 0s
+PASS pinocchio-test-cpp-all-joints 0s
+PASS pinocchio-test-cpp-cartesian-product-liegroups 0s
+PASS pinocchio-test-cpp-center-of-mass-derivatives 0s
+PASS pinocchio-test-cpp-centroidal 1s
+PASS pinocchio-test-cpp-centroidal-derivatives 0s
+PASS pinocchio-test-cpp-cholesky 0s
+PASS pinocchio-test-cpp-classic-acceleration 0s
+PASS pinocchio-test-cpp-closed-loop-dynamics 0s
+PASS pinocchio-test-cpp-com 0s
+PASS pinocchio-test-cpp-compute-all-terms 0s
+PASS pinocchio-test-cpp-constrained-dynamics 0s
+PASS pinocchio-test-cpp-constrained-dynamics-derivatives 0s
+PASS pinocchio-test-cpp-constraint-variants 0s
+PASS pinocchio-test-cpp-contact-cholesky 0s
+PASS pinocchio-test-cpp-contact-dynamics 0s
+PASS pinocchio-test-cpp-contact-dynamics-derivatives 0s
+PASS pinocchio-test-cpp-contact-inverse-dynamics 0s
+PASS pinocchio-test-cpp-contact-models 1s
+PASS pinocchio-test-cpp-copy 0s
+PASS pinocchio-test-cpp-coulomb-friction-cone 0s
+PASS pinocchio-test-cpp-crba 0s
+PASS pinocchio-test-cpp-csv 0s
+PASS pinocchio-test-cpp-data 0s
+PASS pinocchio-test-cpp-eigen-basic-op 0s
+PASS pinocchio-test-cpp-eigen-tensor 0s
+FAIL pinocchio-test-cpp-eigenvalues rc=201 1s
+PASS pinocchio-test-cpp-energy 0s
+PASS pinocchio-test-cpp-explog 0s
+PASS pinocchio-test-cpp-finite-differences 0s
+PASS pinocchio-test-cpp-frames 0s
+PASS pinocchio-test-cpp-frames-derivatives 0s
+PASS pinocchio-test-cpp-gram-schmidt-orthonormalisation 1s
+PASS pinocchio-test-cpp-impulse-dynamics 0s
+PASS pinocchio-test-cpp-impulse-dynamics-derivatives 0s
+PASS pinocchio-test-cpp-joint-composite 0s
+PASS pinocchio-test-cpp-joint-configurations 0s
+PASS pinocchio-test-cpp-joint-ellipsoid 0s
+PASS pinocchio-test-cpp-joint-free-flyer 0s
+PASS pinocchio-test-cpp-joint-generic 0s
+PASS pinocchio-test-cpp-joint-helical 0s
+PASS pinocchio-test-cpp-joint-jacobian 1s
+PASS pinocchio-test-cpp-joint-mimic 0s
+PASS pinocchio-test-cpp-joint-motion-subspace 0s
+PASS pinocchio-test-cpp-joint-planar 0s
+PASS pinocchio-test-cpp-joint-prismatic 0s
+PASS pinocchio-test-cpp-joint-revolute 0s
+PASS pinocchio-test-cpp-joint-spherical 0s
+PASS pinocchio-test-cpp-joint-translation 0s
+PASS pinocchio-test-cpp-joint-universal 0s
+PASS pinocchio-test-cpp-kinematics 0s
+PASS pinocchio-test-cpp-kinematics-derivatives 0s
+PASS pinocchio-test-cpp-liegroups 1s
+PASS pinocchio-test-cpp-macros 0s
+FAIL pinocchio-test-cpp-mjcf rc=201 0s
+PASS pinocchio-test-cpp-model 0s
+PASS pinocchio-test-cpp-model-configuration-converter 0s
+PASS pinocchio-test-cpp-model-graph 0s
+PASS pinocchio-test-cpp-quaternion 1s
+PASS pinocchio-test-cpp-regressor 0s
+PASS pinocchio-test-cpp-rnea 0s
+PASS pinocchio-test-cpp-rnea-derivatives 0s
+PASS pinocchio-test-cpp-rnea-second-order-derivatives 0s
+PASS pinocchio-test-cpp-rotation 0s
+PASS pinocchio-test-cpp-rpy 0s
+PASS pinocchio-test-cpp-sample-models 0s
+FAIL pinocchio-test-cpp-serialization rc=201 1s
+PASS pinocchio-test-cpp-sincos 2s
+PASS pinocchio-test-cpp-spatial 0s
+PASS pinocchio-test-cpp-symmetric 0s
+PASS pinocchio-test-cpp-tridiagonal-matrix 0s
+FAIL pinocchio-test-cpp-urdf rc=201 0s
+PASS pinocchio-test-cpp-value 0s
+PASS pinocchio-test-cpp-vector 3s
+PASS pinocchio-test-cpp-version 0s
+PASS pinocchio-test-cpp-visitor 0s
+PASS pinocchio-test-cpp-visualizer 1s
+PIN TESTS: 75 passed, 4 failed (failed: pinocchio-test-cpp-eigenvalues pinocchio-test-cpp-mjcf pinocchio-test-cpp-serialization pinocchio-test-cpp-urdf)
+
+Rerun after packaging fixes (unittest/models copied, the 2 missing programs added, serialization folder linked):
+PASS pinocchio-test-cpp-algorithm-utils-force 0s
+PASS pinocchio-test-cpp-algorithm-utils-motion 0s
+PASS pinocchio-test-cpp-csv 0s
+FAIL pinocchio-test-cpp-eigenvalues rc=201 0s
+FAIL pinocchio-test-cpp-mjcf rc=201 0s
+FAIL pinocchio-test-cpp-serialization rc=201 6s
+PASS pinocchio-test-cpp-urdf 0s
+PIN TESTS: 4 passed, 3 failed (failed: pinocchio-test-cpp-eigenvalues pinocchio-test-cpp-mjcf pinocchio-test-cpp-serialization)
+
+Failure details from the rerun:
+FAIL pinocchio-test-cpp-eigenvalues rc=201 0s
+    | eigen_val_finer: 11.375
+    | eigen_val_ref: 11.375
+    | res finer: 0.00652821
+    | res: 2.28032
+    | eigen_val: 8.91476
+    | eigen_val_finer: 8.96413
+    | eigen_val_ref: 8.96413
+    | res finer: 0.00412792
+    | 
+    | Test module "Test" has failed with:
+    |   1 test case out of 2 passed
+    |   1 test case out of 2 failed
+    |   3000 assertions out of 3001 passed
+    |   1 assertion out of 3001 failed
+    | 
+FAIL pinocchio-test-cpp-mjcf rc=201 0s
+    |       0 != 0.35012
+    |       0
+    |       0]
+    | <repo>/sources/pinocchio-3.9.0/unittest/mjcf.cpp(1326): error: in "Test/test_contact_parsing": check contact_models[3].joint1_placement.translation() == pinocchio::SE3::Vector3(0.35012, 0, 0) has failed [0.35012
+    |       0
+    |       0 != 0.35012
+    |       0
+    |       0]
+    | 
+    | Test module "Test" has failed with:
+    |   29 test cases out of 32 passed
+    |   3 test cases out of 32 failed
+    |   266 assertions out of 270 passed
+    |   4 assertions out of 270 failed
+    | 
+FAIL pinocchio-test-cpp-serialization rc=201 6s
+    | <repo>/sources/pinocchio-3.9.0/unittest/serialization.cpp(102): error: in "Test/test_model_item": check run_call_equality_op(object_loaded, object) has failed
+    | <repo>/sources/pinocchio-3.9.0/unittest/serialization.cpp(117): error: in "Test/test_model_item": check run_call_equality_op(object_loaded, object) has failed
+    | <repo>/sources/pinocchio-3.9.0/unittest/serialization.cpp(131): error: in "Test/test_model_item": check run_call_equality_op(object_loaded, object) has failed
+    | <repo>/sources/pinocchio-3.9.0/unittest/serialization.cpp(143): error: in "Test/test_model_item": check run_call_equality_op(object_loaded, object) has failed
+    | <repo>/sources/pinocchio-3.9.0/unittest/serialization.cpp(102): error: in "Test/test_geometry_object": check run_call_equality_op(object_loaded, object) has failed
+    | <repo>/sources/pinocchio-3.9.0/unittest/serialization.cpp(117): error: in "Test/test_geometry_object": check run_call_equality_op(object_loaded, object) has failed
+    | <repo>/sources/pinocchio-3.9.0/unittest/serialization.cpp(131): error: in "Test/test_geometry_object": check run_call_equality_op(object_loaded, object) has failed
+    | <repo>/sources/pinocchio-3.9.0/unittest/serialization.cpp(143): error: in "Test/test_geometry_object": check run_call_equality_op(object_loaded, object) has failed
+    | 
+    | Test module "Test" has failed with:
+    |   5 test cases out of 15 passed
+    |   10 test cases out of 15 failed
+    |   794 assertions out of 1122 passed
+    |   328 assertions out of 1122 failed
+    | 
