@@ -24,12 +24,14 @@ set(CMAKE_C_FLAGS_INIT "-Vgcc_ntox86_64")
 # C++14 mode, includes <experimental/string_view>, which QNX's libc++ doesn't ship.
 # Pinocchio's serialization includes Asio and Pinocchio builds as C++14 by default.
 set(CMAKE_CXX_FLAGS_INIT "-Vgcc_ntox86_64 -DBOOST_ASIO_DISABLE_STD_EXPERIMENTAL_STRING_VIEW")
-# QNX keeps sockets out of libc (Boost and urdfdom pull it in indirectly).
-set(CMAKE_EXE_LINKER_FLAGS_INIT "-Vgcc_ntox86_64 -lsocket")
-set(CMAKE_SHARED_LINKER_FLAGS_INIT "-Vgcc_ntox86_64 -lsocket")
-
 # Our cross-built dependencies live in stage/x86_64 (see tools/build-deps.sh).
 get_filename_component(QNXPIN_STAGE "${CMAKE_CURRENT_LIST_DIR}/../stage/x86_64" ABSOLUTE)
+
+# QNX keeps sockets out of libc (Boost and urdfdom pull it in indirectly).
+# -rpath-link lets the linker find libraries' own dependencies (urdfdom needs
+# tinyxml2 and console_bridge) in the staging folder; it adds nothing to the binary.
+set(CMAKE_EXE_LINKER_FLAGS_INIT "-Vgcc_ntox86_64 -lsocket -Wl,-rpath-link,${QNXPIN_STAGE}/lib")
+set(CMAKE_SHARED_LINKER_FLAGS_INIT "-Vgcc_ntox86_64 -lsocket -Wl,-rpath-link,${QNXPIN_STAGE}/lib")
 set(CMAKE_FIND_ROOT_PATH ${QNX_TARGET} ${QNX_TARGET}/x86_64 ${QNXPIN_STAGE})
 set(CMAKE_FIND_ROOT_PATH_MODE_PROGRAM NEVER)
 set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY ONLY)

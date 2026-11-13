@@ -30,6 +30,9 @@ if [ ! -d "$SRC" ]; then
 fi
 
 on() { [ "$1" = 1 ] && echo ON || echo OFF; }
+# Tests read robot models at run time from this path on the QNX target
+# (tools/qnx/vm-image.sh copies them there). Needs patches/pinocchio/0001.
+TARGET_MODELS=${TARGET_MODELS:-/data/pin/models}
 [ -f "$BLD/build.ninja" ] && [ -z "${RECONFIGURE:-}" ] || cmake -S "$SRC" -B "$BLD" -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE="$ROOT/cmake/qnx-x86_64.cmake" -DCMAKE_BUILD_TYPE=Release \
   -DCMAKE_INSTALL_PREFIX="$STAGE" -DCMAKE_PREFIX_PATH="$STAGE" \
@@ -38,6 +41,7 @@ on() { [ "$1" = 1 ] && echo ON || echo OFF; }
   -DBUILD_WITH_COLLISION_SUPPORT=OFF -DBUILD_WITH_SDF_SUPPORT=OFF \
   -DBUILD_EXAMPLES=OFF -DBUILD_BENCHMARK=OFF -DBUILD_TESTING="$(on "$TESTS")" \
   -DINSTALL_DOCUMENTATION=OFF -DBUILD_DOCUMENTATION=OFF \
+  -DPINOCCHIO_MODEL_DIR="$TARGET_MODELS" \
   > "$BLD.configure.log" 2>&1 || { grep -B2 -A12 "CMake Error" "$BLD.configure.log" | head -60; exit 1; }
 echo "configured; building with $JOBS jobs"
 cmake --build "$BLD" -j "$JOBS" > "$BLD.build.log" 2>&1 \

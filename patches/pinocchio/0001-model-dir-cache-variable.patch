@@ -1,0 +1,13 @@
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -146,7 +146,9 @@
+ 
+ option(BUILD_WITH_RTSAN "Build with the Realtime Sanitizer (clang >=20, linux/mac only)" OFF)
+ 
+-set(PINOCCHIO_MODEL_DIR "${PROJECT_SOURCE_DIR}/models")
++set(PINOCCHIO_MODEL_DIR
++    "${PROJECT_SOURCE_DIR}/models"
++    CACHE PATH "Models used by the unit tests, examples and benchmarks (a path on the machine that runs them)")
+ 
+ if(BUILD_BENCHMARK
+    OR BUILD_EXAMPLES
