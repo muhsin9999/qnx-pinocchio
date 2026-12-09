@@ -16,6 +16,8 @@ today's Pinocchio 3 and its dependency chain needed the fixes below to build and
 **Watch it run:** [qnx-pinocchio.vercel.app](https://qnx-pinocchio.vercel.app) replays a recorded QNX run of the arm demo in 3D,
 in your browser, with no QNX needed.
 
+[![The viewer: a Franka Panda arm tracing a figure-eight, controlled 1,000 times a second on QNX 8.0](docs/viewer.png)](https://qnx-pinocchio.vercel.app)
+
 > All numbers below come from a QNX 8.0 virtual machine (QEMU with KVM, 2 virtual CPUs) running inside WSL2
 > on a Windows laptop. Logs are in [`results/`](results/).
 
@@ -49,8 +51,6 @@ What the port needed:
 - **A CMake toolchain file** for QNX ([`cmake/qnx-x86_64.cmake`](cmake/qnx-x86_64.cmake)) and two build scripts.
 
 ## 2. The demo: a robot arm that needs a real-time OS
-
-![The viewer](docs/viewer.png)
 
 A real robot arm expects a fresh torque command every millisecond. If its controller goes quiet, it puts
 its brakes on. `pin-arm` reproduces that on QNX:
