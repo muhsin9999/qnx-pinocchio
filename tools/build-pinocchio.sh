@@ -21,7 +21,13 @@ if [ ! -d "$SRC" ]; then
   [ -f "$tarball" ] || curl -fsSL --retry 3 -o "$tarball" \
     "https://github.com/stack-of-tasks/pinocchio/releases/download/v$VER/pinocchio-$VER.tar.gz"
   mkdir -p "$SRC" && tar -xf "$tarball" -C "$SRC" --strip-components=1
-  (cd "$ROOT/sources" && sha256sum "pinocchio-$VER.tar.gz") >> "$ROOT/sources.lock"
+  base="pinocchio-$VER.tar.gz"
+  if grep -q "  $base\$" "$ROOT/sources.lock" 2>/dev/null; then
+    (cd "$ROOT/sources" && grep "  $base\$" "$ROOT/sources.lock" | sha256sum -c --quiet) \
+      || { echo "checksum mismatch for $base (see sources.lock)" >&2; exit 1; }
+  else
+    (cd "$ROOT/sources" && sha256sum "$base") >> "$ROOT/sources.lock"
+  fi
   # Apply our QNX patches, if any.
   for p in "$ROOT"/patches/pinocchio/*.patch; do
     [ -e "$p" ] || continue

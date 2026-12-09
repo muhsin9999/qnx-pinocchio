@@ -29,6 +29,17 @@ PKGS=(
   "urdfdom|4.0.2|https://github.com/ros/urdfdom/archive/refs/tags/4.0.2.tar.gz"
 )
 
+# Verify a download against sources.lock; record it only if it isn't listed yet.
+lock_check() {
+  local f=$1 base; base=$(basename "$f")
+  if grep -q "  $base\$" "$ROOT/sources.lock" 2>/dev/null; then
+    (cd "$(dirname "$f")" && grep "  $base\$" "$ROOT/sources.lock" | sha256sum -c --quiet) \
+      || { echo "checksum mismatch for $base (see sources.lock)" >&2; exit 1; }
+  else
+    (cd "$(dirname "$f")" && sha256sum "$base") >> "$ROOT/sources.lock"
+  fi
+}
+
 fetch() {  # name version url -> prints the unpacked source dir
   local name=$1 ver=$2 url=$3 tarball dir
   tarball=$SRC/$name-$ver.tar.${url##*.tar.}
@@ -36,7 +47,7 @@ fetch() {  # name version url -> prints the unpacked source dir
   if [ ! -d "$dir" ]; then
     [ -f "$tarball" ] || curl -fsSL --retry 3 -o "$tarball" "$url"
     mkdir -p "$dir" && tar -xf "$tarball" -C "$dir" --strip-components=1
-    (cd "$SRC" && sha256sum "$(basename "$tarball")") >> "$ROOT/sources.lock"
+    lock_check "$tarball"
   fi
   echo "$dir"
 }

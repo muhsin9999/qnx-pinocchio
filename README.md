@@ -9,8 +9,12 @@ simulated with its real masses and controlled 1,000 times a second, with both th
 running on QNX.
 
 Why it matters: QNX's own ROS 2 Jazzy control port builds `ros2_control` but skips the Pinocchio plugin
-(`--packages-skip kinematics_interface_pinocchio` in qnx-ports/aports `extra/ros2-jazzy-control`). Before
-this port, Pinocchio did not build on QNX.
+(`--packages-skip kinematics_interface_pinocchio` in qnx-ports/aports `extra/ros2-jazzy-control`). An early
+Pinocchio was compiled with qcc back in 2015 ([stack-of-tasks/pinocchio#35](https://github.com/stack-of-tasks/pinocchio/pull/35));
+today's Pinocchio 3 and its dependency chain needed the fixes below to build and pass its tests on QNX 8.0.
+
+**Watch it run:** [qnx-pinocchio.vercel.app](https://qnx-pinocchio.vercel.app) replays a recorded QNX run of the arm demo in 3D,
+in your browser, with no QNX needed.
 
 > All numbers below come from a QNX 8.0 virtual machine (QEMU with KVM, 2 virtual CPUs) running inside WSL2
 > on a Windows laptop. Logs are in [`results/`](results/).
@@ -26,7 +30,7 @@ this port, Pinocchio did not build on QNX.
 
 The 3 failures, each traced to its cause:
 
-- **serialization** and **mjcf** (4 of 270 checks): QNX's `strtod` (text to number) is not correctly
+- **serialization** (328 of 1,122 checks) and **mjcf** (4 of 270 checks): QNX's `strtod` (text to number) is not correctly
   rounded. Against 300,000 numbers with known correct answers, **28.5%** came back 1 to 4 units in the last
   place off; for example "2.4" reads as 2.4000000000000004. Linux gets all of them right. Numbers saved as
   text therefore don't read back exactly, which is what these tests check.
@@ -89,7 +93,7 @@ deschedules it for a few milliseconds, occasionally hundreds. No QNX thread can 
 - **Host noise still shows.** In the same run, during the last phase (real-time, again) the host was busy
   (629 VM pauses in the minute instead of 31 to 46) and the real-time controller missed the 5 ms limit 17
   times. The log shows it.
-- **Retakes.** The public page plays a recording of a live run ([`tools/record-demo.py`](tools/record-demo.py)).
+- **Retakes.** The public page ([qnx-pinocchio.vercel.app](https://qnx-pinocchio.vercel.app)) plays a recording of a live run ([`tools/record-demo.py`](tools/record-demo.py)).
   The first take was spoiled when a VM pause braked the arm during the real-time part; the page uses the
   second take. Frames are as streamed by QNX; only the two counters are rebased to start at zero.
 
@@ -131,4 +135,6 @@ AUTOTEST_ENV="STEPS=probes,smoke,tests" tools/qnx/vm-image.sh --autotest && VM_T
 
 This project: MIT (see [LICENSE](LICENSE)). Pinocchio: BSD-2-Clause. Panda model and meshes (example-robot-data,
 from Franka Emika's franka_ros): Apache-2.0. three.js and urdf-loader: MIT, loaded from a CDN.
+Dependencies built by `tools/build-deps.sh` (downloaded, not stored here): Eigen (MPL-2.0), Boost (BSL-1.0),
+urdfdom, urdfdom_headers and console_bridge (BSD-3-Clause), tinyxml2 (zlib).
 QNX SDP is not included; build with your own licence.
