@@ -16,6 +16,9 @@ const STOP_LIMIT_MS = 5;
 // (e.g. a copy of this page on another server, talking to a QNX VM on this PC).
 const QNX = (new URLSearchParams(location.search).get("qnx") || "").replace(/\/$/, "");
 const at = (path) => (QNX ? QNX + "/" : "") + path;
+// The public copy of this page (e.g. on Vercel) has no robot behind it: go
+// straight to the recording instead of asking for a live stream first.
+const PUBLIC = !QNX && !/^(localhost|127\.|192\.168\.|10\.)/.test(location.hostname);
 const $ = (id) => document.getElementById(id);
 
 // ---------------------------------------------------------------- 3D scene
@@ -105,7 +108,7 @@ function resize() {
   renderer.setSize(r.width, r.height, false);
   camera.aspect = r.width / r.height;
   // On wide screens, draw the arm right of centre so it clears the title.
-  if (r.width > 900) camera.setViewOffset(r.width, r.height, -r.width * 0.14, 0, r.width, r.height);
+  if (r.width > 900) camera.setViewOffset(r.width, r.height, -r.width * 0.2, 0, r.width, r.height);
   else camera.clearViewOffset();
   camera.updateProjectionMatrix();
 }
@@ -206,7 +209,11 @@ function setSource(kind, label) {
   mode = kind;
   $("srcdot").className = "dot " + kind;
   setText("source", label);
-  document.querySelectorAll(".seg button, #load").forEach((e) => (e.disabled = kind !== "live"));
+  document.querySelectorAll(".seg button, #load").forEach((e) => {
+    e.disabled = kind !== "live";
+    e.title = kind === "live" ? "" : "This is a recording: the controls work when the page is connected to QNX.";
+  });
+  $("replay-note").hidden = kind !== "replay";
 }
 
 const api = (path) => fetch(at("api/" + path)).catch(() => {});
@@ -216,12 +223,15 @@ $("load").onclick = () => api($("load").getAttribute("aria-pressed") === "true" 
 $("reset").onclick = () => api("reset");
 
 let gotLive = false;
-const es = new EventSource(at("events"));
-es.addEventListener("state", (ev) => {
-  if (!gotLive) { gotLive = true; setSource("live", "Live from QNX 8.0"); }
-  apply(JSON.parse(ev.data));
-});
-setTimeout(() => { if (!gotLive) { es.close(); startReplay(); } }, 2500);
+if (PUBLIC) startReplay();
+else {
+  const es = new EventSource(at("events"));
+  es.addEventListener("state", (ev) => {
+    if (!gotLive) { gotLive = true; setSource("live", "Live from QNX 8.0"); }
+    apply(JSON.parse(ev.data));
+  });
+  setTimeout(() => { if (!gotLive) { es.close(); startReplay(); } }, 2500);
+}
 
 async function startReplay() {
   let rec;
