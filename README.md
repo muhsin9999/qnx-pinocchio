@@ -48,7 +48,7 @@ What the port needed:
   (patch: [`patches/boost-asio/`](patches/boost-asio/)).
 - **A small Pinocchio change** so the unit tests can find their robot files at a path on the target
   rather than on the build machine ([`patches/pinocchio/0001-model-dir-cache-variable.patch`](patches/pinocchio/)),
-  proposed upstream in [stack-of-tasks/pinocchio#2995](https://github.com/stack-of-tasks/pinocchio/issues/2995).
+  opened upstream in [stack-of-tasks/pinocchio#3002](https://github.com/stack-of-tasks/pinocchio/pull/3002) (fixes [#2995](https://github.com/stack-of-tasks/pinocchio/issues/2995)).
 - **A CMake toolchain file** for QNX ([`cmake/qnx-x86_64.cmake`](cmake/qnx-x86_64.cmake)) and two build scripts.
 
 ## 2. The demo: a robot arm that needs a real-time OS
