@@ -13,7 +13,7 @@ Why it matters: QNX's own ROS 2 Jazzy control port builds `ros2_control` but ski
 Pinocchio was compiled with qcc back in 2015 ([stack-of-tasks/pinocchio#35](https://github.com/stack-of-tasks/pinocchio/pull/35));
 today's Pinocchio 3 and its dependency chain needed the fixes below to build and pass its tests on QNX 8.0.
 
-**Watch it run:** [qnx-pinocchio.vercel.app](https://qnx-pinocchio.vercel.app) replays a recorded QNX run of the arm demo in 3D,
+**Demo video (2:05):** [youtu.be/o9B7qiFxePg](https://youtu.be/o9B7qiFxePg) · **Live 3D replay:** [qnx-pinocchio.vercel.app](https://qnx-pinocchio.vercel.app) replays a recorded QNX run of the arm demo in 3D,
 in your browser, with no QNX needed.
 
 [![The viewer: a Franka Panda arm tracing a figure-eight, controlled 1,000 times a second on QNX 8.0](docs/viewer.png)](https://qnx-pinocchio.vercel.app)
